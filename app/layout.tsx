@@ -6,7 +6,7 @@ const baloo = Baloo_2({ subsets: ['latin'], variable: '--font-baloo-2', weight: 
 const nunito = Nunito({ subsets: ['latin'], variable: '--font-nunito-family', weight: ['600', '700', '800', '900'] })
 
 export const metadata: Metadata = {
-  title: 'Spill the Tea — Spill Game Night',
+  title: 'Spill – Free Question Card Game for Couples, Friends & Strangers',
   description: 'Swipe-style question cards for date nights, game nights and new friends. No sign-up. No downloads. Free.',
   applicationName: 'Spill',
   icons: {

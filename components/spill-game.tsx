@@ -188,6 +188,11 @@ export default function SpillGame() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null
+      if (event.key === 'Escape') {
+        if (ageOpen) setAgeOpen(false)
+        if (supportOpen) setSupportOpen(false)
+        return
+      }
       if (screen !== 'deck' || ageOpen || supportOpen || target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA') return
       if (event.key === 'ArrowRight' || event.key === ' ') { event.preventDefault(); act(1) }
       if (event.key === 'ArrowLeft') act(-1)
@@ -208,7 +213,7 @@ export default function SpillGame() {
     const pool = allCards.filter((card) => (mode === 'mix' || card.mode === mode) && card.heat <= heat && (audience === 'any' || card.audience === 'both' || card.audience === audience))
     if (!pool.length) { setError('No cards here yet. Try another vibe or heat.'); return }
     setError('')
-    const sorted = pool.map((card) => [card, Math.random() - (card.heat === heat ? 0.6 : 0)] as const).sort((a, b) => a[1] - b[1]).map(([card]) => card).slice(0, 40)
+    const sorted = pool.map((card) => [card, Math.random() - (card.heat === heat ? 0.6 : 0)] as const).sort((a, b) => a[1] - b[1]).map(([card]) => card)
     setPlayers(playerNames)
     setDeck(sorted)
     setIndex(0)
@@ -262,26 +267,25 @@ export default function SpillGame() {
   return (
     <>
       <div className="orb orb-pink" aria-hidden="true" /><div className="orb orb-aqua" aria-hidden="true" /><div className="orb orb-yellow" aria-hidden="true" />
-      <header className="topbar"><div className="page-width topbar-inner"><a className="brand" href="#top" aria-label="Spill home"><span className="brand-mark" aria-hidden="true">✳</span> Spill</a><SupportLink className="top-support" /></div></header>
+      <header className="topbar"><div className="page-width topbar-inner"><a className="brand" href="#top" aria-label="Spill home"><span className="brand-mark" aria-hidden="true">💬</span> Spill</a><SupportLink className="top-support" /></div></header>
       <main className="page-width" id="top">
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-dot" /> THE GAME NIGHT STARTER</div><h1 id="hero-title">Spill the tea.<br /><span>Skip the small talk.</span></h1><p>Swipe-style question cards for date nights, drunk nights and new friends. No sign-up. No downloads. Free.</p><div className="hero-actions"><a className="pill-button pink" href="#play">Play now <span aria-hidden="true">↗</span></a></div><ul className="chips" aria-label="Great for"><li>Couples</li><li>Friend groups</li><li>First dates</li><li>Pregames</li><li>Road trips</li><li>Strangers</li></ul></div>
           <div className="demo-stage" aria-label="Sample question card">
             <div className="demo-sparkle sparkle-one" aria-hidden="true">✳</div><div className="demo-sparkle sparkle-two" aria-hidden="true">✦</div>
             <div className="demo-card" key={sampleCard?.id ?? 'empty'}><span className="demo-label">{sampleCard ? `${MODE_NAMES[sampleCard.mode] ?? sampleCard.mode}` : '🗣 Confess'}</span><p>{demoText}</p><div className="demo-footer"><span>Swipe right to answer</span><span aria-hidden="true">→</span></div></div>
-            <span className="demo-caption">A little honesty never hurt.</span>
           </div>
         </section>
 
         <section className="how" aria-label="How it works">
-          <article><span className="step-icon pink-icon" aria-hidden="true">01</span><h2>Pick your vibe</h2><p>Confess, dares, red flags and more.</p></article>
-          <article><span className="step-icon aqua-icon" aria-hidden="true">02</span><h2>Set the heat</h2><p>From cheeky to unfiltered.</p></article>
-          <article><span className="step-icon yellow-icon" aria-hidden="true">03</span><h2>Swipe and spill</h2><p>Answer it or skip it. Skips can cost a sip.</p></article>
+          <article><span className="step-icon pink-icon" aria-hidden="true">1.</span><h2>Pick your vibe</h2><p>Confess, dares, red flags and more.</p></article>
+          <article><span className="step-icon aqua-icon" aria-hidden="true">2.</span><h2>Set the heat</h2><p>From cheeky to unfiltered.</p></article>
+          <article><span className="step-icon yellow-icon" aria-hidden="true">3.</span><h2>Swipe and spill</h2><p>Answer it or skip it. Skips can cost a sip.</p></article>
         </section>
 
         <section className="play-panel" id="play" aria-labelledby="game-title">
           {screen === 'setup' && <div className="setup-screen">
-            <div className="section-kicker">YOUR NIGHT, YOUR RULES</div><h2 id="game-title">Game on <span aria-hidden="true">✷</span></h2>
+            <div className="section-kicker">YOUR NIGHT, YOUR RULES</div><h2 id="game-title">Game on <span aria-hidden="true">🎉</span></h2>
             <ChoiceGroup title="Pick a vibe" groupLabel="Game modes" values={modeValues} selected={mode} onChange={setMode} />
             <ChoiceGroup title="Who’s playing?" groupLabel="Audience" values={AUDIENCES} selected={audience} onChange={setAudience} />
             <ChoiceGroup title="Set the heat" groupLabel="Heat level" values={HEATS} selected={heat} onChange={setHeatChoice} />
@@ -312,12 +316,12 @@ export default function SpillGame() {
           {screen === 'end' && <div className="end-screen"><div className="end-confetti" aria-hidden="true">✦ ✷ ✦</div><h2>You spilled {completed} cards! 🎉</h2><p>What a night.</p><div className="game-controls end-controls"><button type="button" className="pill-button pink" onClick={resetToSetup}>Play again</button><button type="button" className="pill-button aqua" onClick={share}>{shareLabel}</button><a className="pill-button yellow" href={COFFEE_URL} target="_blank" rel="noopener noreferrer">☕ Buy us a coffee</a></div></div>}
         </section>
 
-        <section className="support-panel" aria-labelledby="support-title"><div className="support-flower" aria-hidden="true">✳</div><div><p className="section-kicker">GOOD VIBES ARE ON US</p><h2 id="support-title">Keep Spill free <span aria-hidden="true">♥</span></h2><p>Spill has no ads and no sign-ups. Your support pays for servers and new decks as we grow.</p><a className="pill-button plum-button" href={COFFEE_URL} target="_blank" rel="noopener noreferrer">☕ Buy us a coffee <span aria-hidden="true">↗</span></a></div></section>
+        <section className="support-panel" aria-labelledby="support-title"><div className="support-flower" aria-hidden="true">✳</div><div><p className="section-kicker">GOOD VIBES ARE ON US</p><h2 id="support-title">Keep Spill free <span aria-hidden="true">❤️</span></h2><p>Spill has no ads and no sign-ups. Your support pays for servers and new decks as we grow.</p><a className="pill-button plum-button" href={COFFEE_URL} target="_blank" rel="noopener noreferrer">☕ Buy us a coffee <span aria-hidden="true">↗</span></a></div></section>
       </main>
       <footer className="site-footer">Play responsibly. 18+ for spicy decks. Never drink and drive.<br />We don’t collect any personal data.</footer>
 
-      {ageOpen && <div className="modal-backdrop" role="presentation"><section className="modal-card age-modal" role="dialog" aria-modal="true" aria-labelledby="age-title"><div className="modal-flame" aria-hidden="true">🔥</div><h2 id="age-title">Heads up 🔥</h2><p>This gets juicy. Are you 18 or older?</p><button type="button" className="pill-button pink modal-primary" onClick={acceptAge}>Yes, I’m 18+</button><button type="button" className="text-button" onClick={rejectAge}>Keep it mild</button></section></div>}
-      {supportOpen && <div className="modal-backdrop" role="presentation"><section className="modal-card support-modal" role="dialog" aria-modal="true" aria-labelledby="support-modal-title"><CoffeeMascot /><h2 id="support-modal-title">Having fun? ☕</h2><p>Spill is free, no ads and no sign-ups. If you’re enjoying game night, help us keep the servers running and add new decks.</p><a className="pill-button yellow modal-primary" href={COFFEE_URL} target="_blank" rel="noopener noreferrer">☕ Buy us a coffee</a><button type="button" className="text-button" onClick={() => setSupportOpen(false)}>Maybe later</button></section></div>}
+      {ageOpen && <div className="modal-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setAgeOpen(false) }}><section className="modal-card age-modal" role="dialog" aria-modal="true" aria-labelledby="age-title"><div className="modal-flame" aria-hidden="true">🔥</div><h2 id="age-title">Heads up 🔥</h2><p>This gets juicy. Are you 18 or older?</p><button type="button" className="pill-button pink modal-primary" onClick={acceptAge}>Yes, I’m 18+</button><button type="button" className="text-button" onClick={rejectAge}>Keep it mild</button></section></div>}
+      {supportOpen && <div className="modal-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setSupportOpen(false) }}><section className="modal-card support-modal" role="dialog" aria-modal="true" aria-labelledby="support-modal-title"><CoffeeMascot /><h2 id="support-modal-title">Having fun? ☕</h2><p>Spill is free, no ads and no sign-ups. If you’re enjoying game night, help us keep the servers running and add new decks.</p><a className="pill-button yellow modal-primary" href={COFFEE_URL} target="_blank" rel="noopener noreferrer">☕ Buy us a coffee</a><button type="button" className="text-button" onClick={() => setSupportOpen(false)}>Maybe later</button></section></div>}
     </>
   )
 }
