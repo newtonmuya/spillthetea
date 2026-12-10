@@ -313,7 +313,7 @@ export default function SpillGame() {
             <ChoiceGroup title="Set the heat" groupLabel="Heat level" values={HEATS} selected={heat} onChange={setHeatChoice} />
             <label className="name-field"><span>Add names (optional, comma separated)</span><input type="text" value={playerInput} onChange={(event) => setPlayerInput(event.target.value)} placeholder="Ama, Leo, Sam" autoComplete="off" /></label>
             <button type="button" className={`drink-toggle ${drinking ? 'is-on' : ''}`} aria-pressed={drinking} onClick={() => setDrinking((value) => !value)}>🍻 Drinking mode</button>
-            <button type="button" className="pill-button pink deal-button" onClick={startGame}>Deal the cards <span aria-hidden="true">→</span></button>
+            <button type="button" className="pill-button pink deal-button" onClick={startGame}>Play now <span aria-hidden="true">→</span></button>
             <p className="form-error" role="alert">{error}</p>
           </div>}
 
