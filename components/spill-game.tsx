@@ -104,6 +104,7 @@ export default function SpillGame() {
   const [supportOpen, setSupportOpen] = useState(false)
   const [supportShown, setSupportShown] = useState(false)
   const [dragX, setDragX] = useState(0)
+  const [isFlying, setIsFlying] = useState(false)
   const [demoIndex, setDemoIndex] = useState(0)
   const [confetti, setConfetti] = useState<{ id: number; x: number; y: number; rotate: number; color: string; delay: number }[]>([])
   const cardRef = useRef<HTMLDivElement>(null)
@@ -166,15 +167,16 @@ export default function SpillGame() {
     const card = cardRef.current
     if (!card || locked.current) return
     locked.current = true
-    card.classList.add('card-flying')
     card.style.setProperty('--fly-x', `${direction * (window.innerWidth + 240)}px`)
     card.style.setProperty('--fly-rotate', `${direction * 32}deg`)
+    setIsFlying(true)
     if (direction > 0) makeConfetti()
     else if (drinking) {
       setToast('Take a sip 🍻')
       window.setTimeout(() => setToast(''), 1800)
     }
     window.setTimeout(() => {
+      setIsFlying(false)
       setDragX(0)
       advance()
       locked.current = false
@@ -299,7 +301,7 @@ export default function SpillGame() {
             <div className="turn-label">{players.length ? `Your turn, ${players[completed % players.length]} 👉` : ''}</div>
             <div className="card-stack">
               <div className="card-ghost ghost-back" /><div className="card-ghost ghost-front" />
-              {currentCard && <div ref={cardRef} className={`question-card ${dragX > 0 ? 'drag-right' : dragX < 0 ? 'drag-left' : ''}`} style={{ '--tilt': `${dragX / 18}deg`, '--glow': `${Math.min(Math.abs(dragX) / 100, 1)}` } as CardStyle} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
+              {currentCard && <div ref={cardRef} className={`question-card ${isFlying ? 'card-flying ' : ''}${dragX > 0 ? 'drag-right' : dragX < 0 ? 'drag-left' : ''}`} style={{ '--tilt': `${dragX / 18}deg`, '--glow': `${Math.min(Math.abs(dragX) / 100, 1)}` } as CardStyle} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
                 <span className="swipe-stamp stamp-done" style={{ opacity: Math.max(0, dragX / 100) }}>DONE</span><span className="swipe-stamp stamp-skip" style={{ opacity: Math.max(0, -dragX / 100) }}>SKIP</span>
                 <div className="card-meta"><span>{MODE_NAMES[currentCard.mode] ?? currentCard.mode}</span><span>{currentCard.drink ? '🍻 ' : ''}{HEAT_ICONS[currentCard.heat - 1]}</span></div>
                 <p className="card-question">{getCardText(currentCard)}</p>
