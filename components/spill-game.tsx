@@ -103,6 +103,7 @@ export default function SpillGame() {
   const [ageOpen, setAgeOpen] = useState(false)
   const [supportOpen, setSupportOpen] = useState(false)
   const [supportShown, setSupportShown] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
   const [dragX, setDragX] = useState(0)
   const [isFlying, setIsFlying] = useState(false)
   const [demoIndex, setDemoIndex] = useState(0)
@@ -193,15 +194,16 @@ export default function SpillGame() {
       if (event.key === 'Escape') {
         if (ageOpen) setAgeOpen(false)
         if (supportOpen) setSupportOpen(false)
+        if (shareOpen) setShareOpen(false)
         return
       }
-      if (screen !== 'deck' || ageOpen || supportOpen || target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA') return
+      if (screen !== 'deck' || ageOpen || supportOpen || shareOpen || target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA') return
       if (event.key === 'ArrowRight' || event.key === ' ') { event.preventDefault(); act(1) }
       if (event.key === 'ArrowLeft') act(-1)
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [act, ageOpen, screen, supportOpen])
+  }, [act, ageOpen, screen, shareOpen, supportOpen])
 
   const getCardText = (card: Card) => {
     let text = card.text
@@ -232,12 +234,30 @@ export default function SpillGame() {
   }
   const rejectAge = () => { setHeat(1); setAgeOpen(false) }
 
+  const shareCopy = 'Spill the tea. Skip the small talk. Free question cards for game night.'
   const share = async () => {
-    const shareData = { title: 'Spill', text: 'Spill the tea. Skip the small talk. Free question cards for game night.', url: window.location.href }
+    const shareData = { title: 'Spill', text: shareCopy, url: window.location.href }
     try {
-      if (navigator.share) await navigator.share(shareData)
-      else { await navigator.clipboard.writeText(shareData.url); setShareLabel('Link copied!') }
+      if (navigator.share) {
+        await navigator.share(shareData)
+        setShareOpen(false)
+      } else {
+        await navigator.clipboard.writeText(shareData.url)
+        setShareLabel('Link copied!')
+      }
     } catch { /* The share sheet can be dismissed without completing. */ }
+  }
+  const copyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href)
+      setShareLabel('Link copied!')
+    } catch {
+      setShareLabel('Copy unavailable')
+    }
+  }
+  const shareOnWhatsApp = () => {
+    const message = `${shareCopy} ${window.location.href}`
+    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer')
   }
 
   const resetToSetup = () => { setScreen('setup'); setShareLabel('Share') }
@@ -269,7 +289,7 @@ export default function SpillGame() {
   return (
     <>
       <div className="orb orb-pink" aria-hidden="true" /><div className="orb orb-aqua" aria-hidden="true" /><div className="orb orb-yellow" aria-hidden="true" />
-      <header className="topbar"><div className="page-width topbar-inner"><a className="brand" href="#top" aria-label="Spill home"><span className="brand-mark" aria-hidden="true">💬</span> Spill</a><SupportLink className="top-support" /></div></header>
+      <header className="topbar"><div className="page-width topbar-inner"><a className="brand" href="#top" aria-label="Spill home"><span className="brand-mark" aria-hidden="true">💬</span> Spill</a><div className="topbar-actions"><button type="button" className="pill-button aqua top-share" onClick={() => { setShareLabel('Share'); setShareOpen(true) }} aria-haspopup="dialog">↗ Share</button><SupportLink className="top-support" /></div></div></header>
       <main className="page-width" id="top">
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-dot" /> THE GAME NIGHT STARTER</div><h1 id="hero-title">Spill the tea.<br /><span>Skip the small talk.</span></h1><p>Swipe-style question cards for date nights, drunk nights and new friends. No sign-up. No downloads. Free.</p><div className="hero-actions"><a className="pill-button pink" href="#play">Play now <span aria-hidden="true">↗</span></a></div><ul className="chips" aria-label="Great for"><li>Couples</li><li>Friend groups</li><li>First dates</li><li>Pregames</li><li>Road trips</li><li>Strangers</li></ul></div>
@@ -315,7 +335,7 @@ export default function SpillGame() {
             {nudgeVisible && <div className="in-game-support"><a className="pill-button yellow" href={COFFEE_URL} target="_blank" rel="noopener noreferrer">☕ Enjoying it? Buy us a coffee</a></div>}
           </div>}
 
-          {screen === 'end' && <div className="end-screen"><div className="end-confetti" aria-hidden="true">✦ ✷ ✦</div><h2>You spilled {completed} cards! 🎉</h2><p>What a night.</p><div className="game-controls end-controls"><button type="button" className="pill-button pink" onClick={resetToSetup}>Play again</button><button type="button" className="pill-button aqua" onClick={share}>{shareLabel}</button><a className="pill-button yellow" href={COFFEE_URL} target="_blank" rel="noopener noreferrer">☕ Buy us a coffee</a></div></div>}
+          {screen === 'end' && <div className="end-screen"><div className="end-confetti" aria-hidden="true">✦ ✷ ✦</div><h2>You spilled {completed} cards! 🎉</h2><p>What a night.</p><div className="game-controls end-controls"><button type="button" className="pill-button pink" onClick={resetToSetup}>Play again</button><button type="button" className="pill-button aqua" onClick={() => { setShareLabel('Share'); setShareOpen(true) }}>↗ Share with friends</button><a className="pill-button yellow" href={COFFEE_URL} target="_blank" rel="noopener noreferrer">☕ Buy us a coffee</a></div></div>}
         </section>
 
         <section className="support-panel" aria-labelledby="support-title"><div className="support-flower" aria-hidden="true">✳</div><div><p className="section-kicker">GOOD VIBES ARE ON US</p><h2 id="support-title">Keep Spill free <span aria-hidden="true">❤️</span></h2><p>Spill has no ads and no sign-ups. Your support pays for servers and new decks as we grow.</p><a className="pill-button plum-button" href={COFFEE_URL} target="_blank" rel="noopener noreferrer">☕ Buy us a coffee <span aria-hidden="true">↗</span></a></div></section>
@@ -324,6 +344,7 @@ export default function SpillGame() {
 
       {ageOpen && <div className="modal-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setAgeOpen(false) }}><section className="modal-card age-modal" role="dialog" aria-modal="true" aria-labelledby="age-title"><div className="modal-flame" aria-hidden="true">🔥</div><h2 id="age-title">Heads up 🔥</h2><p>This gets juicy. Are you 18 or older?</p><button type="button" className="pill-button pink modal-primary" onClick={acceptAge}>Yes, I’m 18+</button><button type="button" className="text-button" onClick={rejectAge}>Keep it mild</button></section></div>}
       {supportOpen && <div className="modal-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setSupportOpen(false) }}><section className="modal-card support-modal" role="dialog" aria-modal="true" aria-labelledby="support-modal-title"><CoffeeMascot /><h2 id="support-modal-title">Having fun? ☕</h2><p>Spill is free, no ads and no sign-ups. If you’re enjoying game night, help us keep the servers running and add new decks.</p><a className="pill-button yellow modal-primary" href={COFFEE_URL} target="_blank" rel="noopener noreferrer">☕ Buy us a coffee</a><button type="button" className="text-button" onClick={() => setSupportOpen(false)}>Maybe later</button></section></div>}
+      {shareOpen && <div className="modal-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setShareOpen(false) }}><section className="modal-card share-modal" role="dialog" aria-modal="true" aria-labelledby="share-modal-title"><div className="share-mark" aria-hidden="true">↗</div><h2 id="share-modal-title">Bring your people</h2><p>Game night is better with friends. Share Spill and get the conversation going.</p><div className="share-actions"><button type="button" className="pill-button pink modal-primary" onClick={share}>Share with…</button><button type="button" className="pill-button aqua modal-primary" onClick={copyShareLink}>{shareLabel === 'Link copied!' ? 'Link copied!' : 'Copy invite link'}</button><button type="button" className="pill-button yellow modal-primary" onClick={shareOnWhatsApp}>Send on WhatsApp</button></div><p className="share-status" role="status" aria-live="polite">{shareLabel === 'Copy unavailable' ? 'Clipboard access is unavailable in this browser.' : shareLabel === 'Link copied!' ? 'Invite link copied. Send it to your group chat.' : ''}</p><button type="button" className="text-button" onClick={() => setShareOpen(false)}>Close</button></section></div>}
     </>
   )
 }
